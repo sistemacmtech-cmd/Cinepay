@@ -99,7 +99,25 @@ button{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:
 <script>
 const $=id=>document.getElementById(id);
 const KEY='cinepay_youtube_videos';
-let videos=JSON.parse(localStorage.getItem(KEY)||'[]');
+
+const DEFAULT_VIDEOS=[
+ {
+  id:'v_open_water',
+  title:'Mar Aberto (Open Water) — Filme Dublado',
+  youtubeId:'lRdAYR9_XBo',
+  link:'https://youtu.be/lRdAYR9_XBo?is=ECkYrWXpwcOscrXI',
+  genre:'Suspense / Terror',
+  year:2026,
+  synopsis:'Baseado em fatos reais. Durante as férias, um casal participa de uma excursão de mergulho, mas por um erro na contagem, o barco parte e os deixa sozinhos em um oceano infestado de tubarões.',
+  fav:false,
+  addedAt:1797465180000
+ }
+];
+
+let savedVideos=JSON.parse(localStorage.getItem(KEY)||'null');
+let videos=Array.isArray(savedVideos)&&savedVideos.length?savedVideos:DEFAULT_VIDEOS;
+if(!savedVideos||!savedVideos.length){localStorage.setItem(KEY,JSON.stringify(videos))}
+
 let editingId=null,genreFilter='Todos',onlyFavs=false,deferred=null;
 
 function ytId(url){
