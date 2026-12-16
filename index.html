@@ -20,6 +20,7 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:bold;cursor:poi
 .modal.open{display:block}.box{max-width:860px;margin:20px auto;background:#11151f;border-radius:16px;padding:18px}
 iframe{width:100%;aspect-ratio:16/9;border:0;background:#000;border-radius:12px}
 .pager{text-align:center;margin:20px}.hint{color:#98a2b3;font-size:13px;text-align:center}
+.yt-box{border:2px solid #ef4444;background:rgba(239,68,68,.10);border-radius:14px;padding:14px;margin:10px 0}.yt-box label{font-weight:bold;color:#fff}.yt-box .hint{text-align:left}.yt-preview{margin-top:8px;font-size:13px}.yt-preview img{width:180px;max-width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-top:8px}.yt-ok{color:#10b981;font-weight:bold}.yt-erro{color:#f87171;font-weight:bold}
 </style></head><body>
 <header><h1>CINE<span>PAY</span></h1><div class="sub">500 filmes clássicos grátis • @carlamitertech</div>
 <div class="row"><button class="primary" onclick="setView('catalog')">Catálogo</button>
@@ -37,7 +38,11 @@ iframe{width:100%;aspect-ratio:16/9;border:0;background:#000;border-radius:12px}
 <section id="admin" style="display:none">
 <h2>Admin — cadastrar filme</h2>
 <input id="aTitle" placeholder="Título"><div class="row"><input id="aGenre" placeholder="Gênero" value="Drama"><input id="aYear" type="number" value="2026"><input id="aPrice" type="number" step="0.01" value="0"></div>
-<input id="aVideo" placeholder="Link do vídeo (YouTube, Drive, Archive ou MP4)"><input id="aPoster" placeholder="Link da capa (opcional)">
+<div class="yt-box"><label for="aYoutube">▶ Link do YouTube</label>
+<input id="aYoutube" placeholder="Cole o link do YouTube: youtube.com/watch?v=... ou youtu.be/..." oninput="validateYouTubeField()">
+<p class="hint">Aceita youtube.com/watch?v=, youtu.be/, youtube.com/embed/ e youtube.com/shorts/. A capa é gerada automaticamente se você não informar outra. Use só links próprios, oficiais ou de domínio público.</p>
+<div id="ytPreview" class="yt-preview"></div></div>
+<input id="aVideo" placeholder="Outro link de vídeo (Drive, Archive ou MP4) — opcional se usar YouTube"><input id="aPoster" placeholder="Link da capa (opcional — no YouTube a capa é automática)">
 <textarea id="aSyn" placeholder="Sinopse"></textarea>
 <button class="primary" onclick="addMovie()">Adicionar filme</button>
 <h3>Chave Pix para filmes pagos (opcional)</h3><input id="pixKey" placeholder="Sua chave Pix"><button class="cyan" onclick="savePix()">Salvar chave</button>
@@ -80,8 +85,17 @@ function render(){let list=filtered(),pages=Math.max(1,Math.ceil(list.length/PER
 function changePage(d){page+=d;if(page<1)page=1;render();window.scrollTo(0,0)}
 function setView(v){view=v;page=1;$('catalog').style.display=v==='admin'?'none':'block';$('admin').style.display=v==='admin'?'block':'none';if(v!=='admin')render()}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem('cinepay_favs',JSON.stringify(favs));render()}
-function embed(url){let m=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);if(m)return 'https://www.youtube.com/embed/'+m[1]+'?autoplay=1';
- m=url.match(/drive\.google\.com\/file\/d\/([^/]+)/);if(m)return 'https://drive.google.com/file/d/'+m[1]+'/preview';return url}
+function youtubeId(url){let u=String(url||'').trim();if(!u)return null;
+ let m=u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+ return m?m[1]:null}
+function validateYouTubeField(){let v=$('aYoutube').value.trim(),box=$('ytPreview');if(!box)return null;
+ if(!v){box.innerHTML='';return null}
+ let id=youtubeId(v);
+ if(!id){box.innerHTML='<span class="yt-erro">⚠ Link do YouTube inválido. Cole um link como youtube.com/watch?v=..., youtu.be/..., youtube.com/embed/... ou youtube.com/shorts/...</span>';return null}
+ box.innerHTML='<span class="yt-ok">✓ Link do YouTube válido — capa automática:</span><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="Capa automática do YouTube">';
+ return id}
+function embed(url){let yt=youtubeId(url);if(yt)return 'https://www.youtube.com/embed/'+yt+'?autoplay=1';
+ let m=String(url||'').match(/drive\.google\.com\/file\/d\/([^/]+)/);if(m)return 'https://drive.google.com/file/d/'+m[1]+'/preview';return url}
 function details(id){let m=all().find(x=>x.id===id);if(!m)return;
  let paid=m.price>0&&!mine.includes(id);
  let player=paid?`<p>Filme pago: R$ ${Number(m.price).toFixed(2)}</p><p>Chave Pix: <strong>${esc(localStorage.getItem('cinepay_pix')||'não configurada no Admin')}</strong></p><button class="green" onclick="unlock('${esc(id)}')">Já paguei, liberar</button>`
@@ -98,7 +112,11 @@ function markMine(id){if(!mine.includes(id))mine.push(id);localStorage.setItem('
 function addReview(id){let c=$('revComment').value.trim();if(!c)return;reviews[id]=reviews[id]||[];reviews[id].unshift({rating:$('revRating').value,comment:c});localStorage.setItem('cinepay_reviews',JSON.stringify(reviews));details(id)}
 function closeModal(){$('modal').classList.remove('open');$('modalBody').innerHTML=''}
 function addMovie(){let t=$('aTitle').value.trim();if(!t)return alert('Coloque o título');
- custom.unshift({id:'custom-'+Date.now(),title:t,genre:$('aGenre').value||'Geral',year:+$('aYear').value||2026,price:+$('aPrice').value||0,videoUrl:$('aVideo').value.trim(),poster:$('aPoster').value.trim(),synopsis:$('aSyn').value.trim()});
+ let ytLink=$('aYoutube').value.trim(),ytId=ytLink?youtubeId(ytLink):null;
+ if(ytLink&&!ytId){validateYouTubeField();$('aYoutube').focus();return alert('Link do YouTube inválido. Cole um link como youtube.com/watch?v=..., youtu.be/..., youtube.com/embed/... ou youtube.com/shorts/...')}
+ let videoUrl=ytId?'https://www.youtube.com/embed/'+ytId:$('aVideo').value.trim();
+ let poster=$('aPoster').value.trim()||(ytId?'https://i.ytimg.com/vi/'+ytId+'/hqdefault.jpg':'');
+ custom.unshift({id:'custom-'+Date.now(),title:t,genre:$('aGenre').value||'Geral',year:+$('aYear').value||2026,price:+$('aPrice').value||0,videoUrl:videoUrl,poster:poster,synopsis:$('aSyn').value.trim()});
  localStorage.setItem('cinepay_custom',JSON.stringify(custom));genres();setView('catalog');alert('Filme adicionado!')}
 function savePix(){localStorage.setItem('cinepay_pix',$('pixKey').value.trim());alert('Chave Pix salva neste aparelho.')}
 function exportJson(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({movies:custom},null,2)],{type:'application/json'}));a.download='cinepay-filmes.json';a.click()}
