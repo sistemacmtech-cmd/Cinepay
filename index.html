@@ -37,7 +37,6 @@
       overflow-x: hidden;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -76,7 +75,6 @@
       cursor: pointer;
     }
 
-    /* Busca e Filtros */
     .controls {
       padding: 16px 18px 8px;
       display: flex;
@@ -130,7 +128,6 @@
       color: #fff;
     }
 
-    /* Destaque Principal */
     .hero {
       margin: 10px 18px 20px;
       border-radius: 16px;
@@ -149,7 +146,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.55;
+      opacity: 0.45;
     }
 
     .hero-overlay {
@@ -197,7 +194,6 @@
       gap: 6px;
     }
 
-    /* Grade de Filmes */
     .section-title {
       padding: 0 18px 12px;
       font-size: 1.05rem;
@@ -274,7 +270,7 @@
       font-weight: 600;
       margin-bottom: 4px;
       display: -webkit-box;
-      -webkit-line-clamp: 1;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -285,6 +281,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-top: 4px;
     }
 
     .btn-del {
@@ -300,7 +297,6 @@
       color: var(--accent);
     }
 
-    /* Views / Páginas */
     .view {
       display: none;
     }
@@ -309,7 +305,6 @@
       display: block;
     }
 
-    /* Formulário Adicionar Filme */
     .form-box {
       padding: 18px;
       display: flex;
@@ -349,7 +344,6 @@
       margin-top: 6px;
     }
 
-    /* Modal Player */
     .player-modal {
       position: fixed;
       inset: 0;
@@ -418,7 +412,6 @@
       margin-top: 8px;
     }
 
-    /* Barra de Navegação Inferior */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -476,11 +469,11 @@
       <input type="text" id="search-input" class="search-box" placeholder="Buscar filme por título ou gênero..." />
       <div class="categories" id="category-list">
         <button class="cat-chip active" data-cat="Todos">Todos</button>
+        <button class="cat-chip" data-cat="Comédia">Comédia</button>
         <button class="cat-chip" data-cat="Ação">Ação</button>
         <button class="cat-chip" data-cat="Ficção">Ficção</button>
-        <button class="cat-chip" data-cat="Animação">Animação</button>
+        <button class="cat-chip" data-cat="Suspense">Suspense</button>
         <button class="cat-chip" data-cat="Drama">Drama</button>
-        <button class="cat-chip" data-cat="Documentário">Documentário</button>
       </div>
     </div>
 
@@ -510,33 +503,33 @@
     <form class="form-box" id="add-movie-form">
       <div class="field">
         <label>Título do Filme *</label>
-        <input type="text" id="m-title" required placeholder="Ex: Big Buck Bunny" />
+        <input type="text" id="m-title" required placeholder="Ex: O Protetor (2015)" />
       </div>
       <div class="field">
         <label>Categoria</label>
         <select id="m-cat">
+          <option value="Comédia">Comédia</option>
           <option value="Ação">Ação</option>
           <option value="Ficção">Ficção</option>
-          <option value="Animação">Animação</option>
+          <option value="Suspense">Suspense</option>
           <option value="Drama">Drama</option>
-          <option value="Documentário">Documentário</option>
         </select>
       </div>
       <div class="field">
-        <label>Ano e Duração</label>
-        <input type="text" id="m-meta" placeholder="Ex: 2026 • 1h 45m" value="2026 • HD" />
+        <label>Ano / Detalhes</label>
+        <input type="text" id="m-meta" placeholder="Ex: Dublado • HD" value="Filme Completo" />
       </div>
       <div class="field">
         <label>URL da Capa (Imagem JPG/PNG)</label>
         <input type="url" id="m-poster" placeholder="https://..." />
       </div>
       <div class="field">
-        <label>Link do Vídeo (.mp4 ou link Embed/YouTube) *</label>
-        <input type="url" id="m-video" required placeholder="https://exemplo.com/filme.mp4" />
+        <label>Link do Vídeo (YouTube, .mp4 ou Embed) *</label>
+        <input type="url" id="m-video" required placeholder="https://youtu.be/..." />
       </div>
       <div class="field">
-        <label>Sinopse</label>
-        <textarea id="m-desc" rows="3" placeholder="Breve descrição do filme..."></textarea>
+        <label>Sinopse / Chamada</label>
+        <textarea id="m-desc" rows="3" placeholder="Descrição ou chamada do filme..."></textarea>
       </div>
       <button type="submit" class="btn-submit">Salvar no Catálogo</button>
     </form>
@@ -573,51 +566,118 @@
   </nav>
 
   <script>
-    // 1. FILMES INICIAIS DE DEMONSTRAÇÃO (Domínio Público / Open Movies)
+    function ytThumb(id) {
+      return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+    }
+
+    function ytWatch(id) {
+      return `https://youtu.be/${id}`;
+    }
+
     const DEFAULT_MOVIES = [
       {
         id: '1',
-        title: 'Tears of Steel',
-        category: 'Ficção',
-        meta: '2012 • 12m • Sci-Fi',
-        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Tears_of_Steel_poster.jpg/440px-Tears_of_Steel_poster.jpg',
-        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-        desc: 'Em uma Amsterdã futurista, um grupo de guerreiros e cientistas tenta salvar o mundo de robôs destrutivos usando memórias do passado.',
-        fav: true
+        title: 'Um Amor Inesperado',
+        category: 'Comédia',
+        meta: 'Comédia',
+        poster: ytThumb('0GQ0Mh6OL3E'),
+        video: ytWatch('0GQ0Mh6OL3E'),
+        desc: 'Comédia! Este filme vai te fazer rir...',
+        fav: false
       },
       {
         id: '2',
-        title: 'Big Buck Bunny',
-        category: 'Animação',
-        meta: '2008 • 10m • Full HD',
-        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/440px-Big_buck_bunny_poster_big.jpg',
-        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        desc: 'Um coelho gigante e pacífico decide dar uma lição criativa em três roedores valentões da floresta.',
+        title: 'A Menina (The Girl)',
+        category: 'Drama',
+        meta: 'Filme Completo Dublado',
+        poster: ytThumb('Roe7iRDJ2Sc'),
+        video: ytWatch('Roe7iRDJ2Sc'),
+        desc: 'A Menina — Filme completo dublado.',
         fav: false
       },
       {
         id: '3',
-        title: 'Sintel',
-        category: 'Ação',
-        meta: '2010 • 15m • Fantasia',
-        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/440px-Sintel_poster.jpg',
-        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-        desc: 'Uma jovem solitária embarca em uma jornada perigosa por terras geladas para resgatar um pequeno dragão que ela criou.',
+        title: 'A Tempestade Fatal (Super Storm)',
+        category: 'Ficção',
+        meta: 'Super Storm',
+        poster: ytThumb('I_5MqF3yjPk'),
+        video: ytWatch('I_5MqF3yjPk'),
+        desc: 'O mundo está condenado! Uma tempestade gigantesca...',
         fav: false
       },
       {
         id: '4',
-        title: 'Elephants Dream',
-        category: 'Drama',
-        meta: '2006 • 11m • Surreal',
-        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Elephants_Dream_poster.jpg/440px-Elephants_Dream_poster.jpg',
-        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-        desc: 'Dois personagens exploram uma máquina gigantesca e surrealista onde cada sala responde aos seus próprios pensamentos.',
+        title: 'O Acidente (Wrecked / Accident)',
+        category: 'Suspense',
+        meta: 'Wrecked / Accident',
+        poster: ytThumb('ds7oGiKuVoY'),
+        video: ytWatch('ds7oGiKuVoY'),
+        desc: 'Uma viagem que virou pesadelo!!!',
+        fav: false
+      },
+      {
+        id: '5',
+        title: 'Pandemia (Pandemic, 2007)',
+        category: 'Ficção',
+        meta: '2007 • Eric Roberts e Faye Dunaway',
+        poster: ytThumb('rOyNM-CgupA'),
+        video: ytWatch('rOyNM-CgupA'),
+        desc: 'Pandemia (2007) com Eric Roberts e Faye Dunaway.',
+        fav: false
+      },
+      {
+        id: '6',
+        title: '90 Feet From Home',
+        category: 'Suspense',
+        meta: 'Suspense',
+        poster: ytThumb('lRdAYR9_XBo'),
+        video: ytWatch('lRdAYR9_XBo'),
+        desc: 'Padrasto cruel retorna à vida do marido.',
+        fav: false
+      },
+      {
+        id: '7',
+        title: 'Mar Aberto (Open Water)',
+        category: 'Suspense',
+        meta: 'Open Water',
+        poster: ytThumb('cwb-mo5DQiM'),
+        video: ytWatch('cwb-mo5DQiM'),
+        desc: 'Eles ficaram sozinhos em um oceano infestado de tubarões.',
+        fav: false
+      },
+      {
+        id: '8',
+        title: 'Os Condenados (The Condemned)',
+        category: 'Ação',
+        meta: 'The Condemned • Ação',
+        poster: ytThumb('Ll5KHRNBwg8'),
+        video: ytWatch('Ll5KHRNBwg8'),
+        desc: 'Um daqueles filmes de ação que você assiste sem piscar!',
+        fav: false
+      },
+      {
+        id: '9',
+        title: 'End of the Road (Final Getaway)',
+        category: 'Ação',
+        meta: 'Queen Latifah, Ludacris',
+        poster: ytThumb('IOHb3JtvtCY'),
+        video: ytWatch('IOHb3JtvtCY'),
+        desc: 'Final Getaway com Queen Latifah e Ludacris.',
+        fav: false
+      },
+      {
+        id: '10',
+        title: 'A Fuga (The Getaway, 1994)',
+        category: 'Ação',
+        meta: '1994 • Ação e Luta',
+        poster: ytThumb('gNdguRsE83g'),
+        video: ytWatch('gNdguRsE83g'),
+        desc: 'Filme de ação e luta.',
         fav: false
       }
     ];
 
-    const STORAGE_KEY = 'cinestream_movies_v1';
+    const STORAGE_KEY = 'cinestream_movies_v2';
     let movies = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_MOVIES;
     let selectedCategory = 'Todos';
     let searchQuery = '';
@@ -626,7 +686,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
     }
 
-    // 2. RENDERIZAÇÃO DO CATÁLOGO E DESTAQUE
     function renderHero() {
       const featured = movies[0];
       const banner = document.getElementById('hero-banner');
@@ -635,7 +694,7 @@
         return;
       }
       banner.style.display = 'flex';
-      document.getElementById('hero-img').src = featured.poster || 'https://via.placeholder.com/600x300/1c1c22/ffffff?text=CineStream';
+      document.getElementById('hero-img').src = featured.poster || '';
       document.getElementById('hero-title').textContent = featured.title;
       document.getElementById('hero-meta').textContent = `${featured.category} • ${featured.meta}`;
       document.getElementById('hero-play-btn').onclick = () => openPlayer(featured);
@@ -644,7 +703,7 @@
     function createMovieCard(movie) {
       const card = document.createElement('div');
       card.className = 'movie-card';
-      const fallbackImg = 'https://via.placeholder.com/300x450/1c1c22/ffffff?text=' + encodeURIComponent(movie.title);
+      const fallbackImg = 'https://via.placeholder.com/480x360/1c1c22/ffffff?text=' + encodeURIComponent(movie.title);
 
       card.innerHTML = `
         <div class="poster-wrap">
@@ -722,7 +781,20 @@
       renderFavs();
     }
 
-    // 3. PLAYER DE VÍDEO (Suporta MP4 direto e Embeds/YouTube)
+    function extractYouTubeId(url) {
+      if (url.includes('youtu.be/')) {
+        return url.split('youtu.be/')[1].split(/[?&]/)[0];
+      }
+      if (url.includes('youtube.com/watch')) {
+        const match = url.match(/[?&]v=([^&]+)/);
+        return match ? match[1] : null;
+      }
+      if (url.includes('youtube.com/embed/')) {
+        return url.split('youtube.com/embed/')[1].split(/[?&]/)[0];
+      }
+      return null;
+    }
+
     function openPlayer(movie) {
       const modal = document.getElementById('player-modal');
       const container = document.getElementById('video-container');
@@ -732,19 +804,17 @@
       document.getElementById('player-desc').textContent = movie.desc || 'Sem sinopse cadastrada.';
 
       container.innerHTML = '';
-      const url = movie.video.trim();
+      const url = (movie.video || '').trim();
+      const ytId = extractYouTubeId(url);
 
-      if (url.includes('youtube.com/watch?v=')) {
-        const vidId = url.split('v=')[1].split('&')[0];
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${vidId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-      } else if (url.includes('youtu.be/')) {
-        const vidId = url.split('youtu.be/')[1].split('?')[0];
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${vidId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-      } else if (url.endsWith('.mp4') || url.endsWith('.webm') || url.endsWith('.ogg')) {
+      if (ytId) {
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
         container.innerHTML = `<video controls autoplay playsinline src="${url}"></video>`;
+      } else if (url) {
+        container.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
       } else {
-        // Fallback para iframes externos (Google Drive preview, Vimeo, players embed)
-        container.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        container.innerHTML = `<div style="color:#a1a1aa;padding:20px;text-align:center;">Link de vídeo não informado para este título.</div>`;
       }
 
       modal.classList.add('open');
@@ -756,7 +826,6 @@
       modal.classList.remove('open');
     });
 
-    // 4. EVENTOS DE NAVEGAÇÃO, BUSCA E FORMULÁRIO
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -782,13 +851,17 @@
 
     document.getElementById('add-movie-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const videoUrl = document.getElementById('m-video').value.trim();
+      const ytId = extractYouTubeId(videoUrl);
+      const customPoster = document.getElementById('m-poster').value.trim();
+
       const newMovie = {
         id: Date.now().toString(),
         title: document.getElementById('m-title').value.trim(),
         category: document.getElementById('m-cat').value,
         meta: document.getElementById('m-meta').value.trim(),
-        poster: document.getElementById('m-poster').value.trim(),
-        video: document.getElementById('m-video').value.trim(),
+        poster: customPoster || (ytId ? ytThumb(ytId) : ''),
+        video: videoUrl,
         desc: document.getElementById('m-desc').value.trim(),
         fav: false
       };
@@ -797,12 +870,9 @@
       saveMovies();
       e.target.reset();
       renderAll();
-
-      // Volta para a tela inicial
       document.querySelector('.nav-item[data-target="view-home"]').click();
     });
 
-    // 5. CONFIGURAÇÃO PWA (Manifest Dinâmico + Service Worker Offline)
     const manifestData = {
       name: "CineStream PWA",
       short_name: "CineStream",
@@ -824,7 +894,7 @@
 
     if ('serviceWorker' in navigator) {
       const swCode = `
-        const CACHE_NAME = 'cinestream-cache-v1';
+        const CACHE_NAME = 'cinestream-cache-v2';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
         });
@@ -838,7 +908,6 @@
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
     }
 
-    // Botão de Instalação PWA
     let deferredPrompt;
     const installBtn = document.getElementById('install-btn');
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -855,9 +924,8 @@
       deferredPrompt = null;
     });
 
-    // Inicializa a interface
     renderAll();
   </script>
 </body>
 </html>
-
+2
