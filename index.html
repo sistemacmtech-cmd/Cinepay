@@ -1,241 +1,863 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CinePay YouTube — Carlamitertech</title>
-<meta name="theme-color" content="#090b10">
-<link rel="manifest" href="manifest.webmanifest">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at top right,rgba(239,68,68,.14),transparent 45%),radial-gradient(circle at top left,rgba(6,182,212,.12),transparent 40%),#090b10;color:#f3f5f8;min-height:100vh}
-header{position:sticky;top:0;background:rgba(9,11,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.1);padding:14px 16px;z-index:10}
-.wrap{max-width:1100px;margin:auto;padding:0 14px 44px}
-h1{margin:0;font-size:28px}h1 span{color:#ef4444}.sub{color:#98a2b3;font-size:14px}
-.card{background:#11151f;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;margin:16px 0}
-label{display:block;margin:12px 0 6px;color:#a5f3fc;font-weight:bold}
-input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#181e2c;color:#fff;font-size:16px}
-button{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:bold;cursor:pointer;margin:6px 0}
-.add{background:#ef4444;color:#fff;width:100%;font-size:18px;padding:16px}
-.save{background:#06b6d4;color:#041016;width:100%}
-.ghost{background:#20283b;color:#fff}.danger{background:#7f1d1d;color:#fff}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-@media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
-.movie{background:#11151f;border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden}
-.movie img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;cursor:pointer}
-.body{padding:12px}.title{font-weight:bold;font-size:16px}.meta{color:#98a2b3;font-size:13px;margin:4px 0}
-.syn{color:#98a2b3;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;padding:9px;font-size:13px}
-.empty{text-align:center;padding:44px 20px;border:2px dashed rgba(6,182,212,.5);border-radius:16px;color:#cbd5e1}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0}.chip{background:#20283b;color:#cbd5e1;border-radius:999px;padding:8px 14px;white-space:nowrap}
-.chip.on{background:#ef4444;color:#fff}
-#preview{width:100%;max-width:420px;border-radius:12px;margin-top:10px;display:none}
-.status{color:#a5f3fc;font-size:14px;margin:8px 0}.err{color:#fda4af}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
-.modal.open{display:flex}.box{width:100%;max-width:900px;background:#11151f;border-radius:16px;padding:16px}
-.frame{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
-.frame iframe{width:100%;height:100%;border:0}
-.fav{color:#fb7185}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CineStream PWA — Catálogo & Player</title>
+  <link id="manifest-link" rel="manifest" />
+
+  <style>
+    :root {
+      --bg-primary: #0a0a0c;
+      --bg-secondary: #141418;
+      --bg-card: #1c1c22;
+      --accent: #e50914;
+      --accent-hover: #f40612;
+      --text-main: #ffffff;
+      --text-muted: #a1a1aa;
+      --border: #27272a;
+      --nav-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      padding-bottom: calc(var(--nav-height) + 20px);
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 10, 12, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    #install-btn {
+      display: none;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Busca e Filtros */
+    .controls {
+      padding: 16px 18px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-box {
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Destaque Principal */
+    .hero {
+      margin: 10px 18px 20px;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      height: 220px;
+      background: linear-gradient(135deg, #1f1f27, #0f0f13);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.55;
+    }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 20px;
+      background: linear-gradient(to top, rgba(10, 10, 12, 0.98) 15%, transparent);
+    }
+
+    .hero-badge {
+      background: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .hero-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .btn-play {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Grade de Filmes */
+    .section-title {
+      padding: 0 18px 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 14px;
+      padding: 0 18px;
+    }
+
+    .movie-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s;
+    }
+
+    .movie-card:active {
+      transform: scale(0.97);
+    }
+
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #23232a;
+      cursor: pointer;
+    }
+
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fav-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.7);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fav-badge.is-fav {
+      color: #ff3b5c;
+    }
+
+    .movie-info {
+      padding: 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .movie-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .movie-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: #71717a;
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .btn-del:hover {
+      color: var(--accent);
+    }
+
+    /* Views / Páginas */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Formulário Adicionar Filme */
+    .form-box {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Modal Player */
+    .player-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.96);
+      display: none;
+      flex-direction: column;
+    }
+
+    .player-modal.open {
+      display: flex;
+    }
+
+    .player-header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .player-header h3 {
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 80%;
+    }
+
+    .close-player {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .video-container {
+      width: 100%;
+      background: #000;
+      aspect-ratio: 16 / 9;
+      max-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-container video, .video-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .player-details {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .player-details p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    /* Barra de Navegação Inferior */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(20, 20, 24, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+  </style>
 </head>
 <body>
-<header><div class="wrap" style="padding-bottom:0">
-<h1>🎬 Cine<span>Pay</span> YouTube</h1>
-<div class="sub">Seus vídeos do YouTube organizados • @carlamitertech</div>
-</div></header>
-<main class="wrap">
-<section class="card">
-<button class="add" onclick="showForm()">➕ Adicionar vídeo do YouTube</button>
-<div id="formBox" style="display:none">
-<h2 id="formTitle">Adicionar vídeo</h2>
-<label>Título *</label><input id="fTitle" placeholder="Ex.: Nome do filme ou vídeo">
-<label>▶ Link do YouTube *</label>
-<input id="fLink" placeholder="Cole o link: youtube.com/watch?v=... ou youtu.be/..." oninput="previewLink()">
-<div class="status" id="linkStatus">Cole o link e a capa aparece automática.</div>
-<img id="preview" alt="Capa do vídeo">
-<div class="row">
-<div><label>Categoria</label><input id="fGenre" placeholder="Ex.: Filme, Louvor, Aula"></div>
-<div><label>Ano</label><input id="fYear" type="number" placeholder="Ex.: 2026"></div>
-</div>
-<label>Sinopse (opcional)</label><textarea id="fSyn" rows="3" placeholder="Resumo do vídeo..."></textarea>
-<button class="save" onclick="saveVideo()">💾 Salvar no app</button>
-<button class="ghost" style="width:100%" onclick="hideForm()">Cancelar</button>
-</div>
-</section>
 
-<section class="card">
-<div class="row">
-<input id="search" placeholder="🔎 Buscar nos meus vídeos..." oninput="render()">
-<select id="sort" onchange="render()">
-<option value="new">Mais recentes</option>
-<option value="title">Título A–Z</option>
-<option value="year">Ano (novo → antigo)</option>
-</select>
-<button class="ghost" onclick="toggleFavs()" id="favBtn">♥ Favoritos</button>
-</div>
-<div class="chips" id="chips"></div>
-<div class="status" id="count"></div>
-<div id="list"></div>
-</section>
+  <header>
+    <div class="brand">🎬 Cine<span>Stream</span></div>
+    <button id="install-btn">📲 Instalar App</button>
+  </header>
 
-<section class="card">
-<h2>📦 Backup da minha lista</h2>
-<div class="row">
-<button class="ghost" onclick="exportJson()">⬇ Exportar lista (JSON)</button>
-<label class="ghost" style="text-align:center;padding:13px;border-radius:12px;cursor:pointer;font-weight:bold">⬆ Importar lista
-<input type="file" accept=".json,application/json" style="display:none" onchange="importJson(event)"></label>
-</div>
-<p class="sub">Os vídeos ficam salvos neste aparelho. Exporte o backup para não perder sua lista.</p>
-<button class="save" onclick="installApp()">📲 Instalar o app no celular</button>
-</section>
-</main>
+  <!-- TELA 1: CATÁLOGO -->
+  <main id="view-home" class="view active">
+    <div class="controls">
+      <input type="text" id="search-input" class="search-box" placeholder="Buscar filme por título ou gênero..." />
+      <div class="categories" id="category-list">
+        <button class="cat-chip active" data-cat="Todos">Todos</button>
+        <button class="cat-chip" data-cat="Ação">Ação</button>
+        <button class="cat-chip" data-cat="Ficção">Ficção</button>
+        <button class="cat-chip" data-cat="Animação">Animação</button>
+        <button class="cat-chip" data-cat="Drama">Drama</button>
+        <button class="cat-chip" data-cat="Documentário">Documentário</button>
+      </div>
+    </div>
 
-<div class="modal" id="playerModal"><div class="box">
-<h2 id="playerTitle"></h2>
-<div class="frame" id="frame"></div>
-<button class="danger" style="width:100%" onclick="closePlayer()">✕ Fechar vídeo</button>
-</div></div>
+    <div class="hero" id="hero-banner">
+      <img id="hero-img" src="" alt="Destaque" />
+      <div class="hero-overlay">
+        <span class="hero-badge">Destaque</span>
+        <div class="hero-title" id="hero-title">Carregando...</div>
+        <div class="hero-meta" id="hero-meta"></div>
+        <button class="btn-play" id="hero-play-btn">▶ Assistir Agora</button>
+      </div>
+    </div>
 
-<script>
-const $=id=>document.getElementById(id);
-const KEY='cinepay_youtube_videos';
+    <div class="section-title" id="catalog-heading">Catálogo Disponível</div>
+    <div class="movie-grid" id="movie-grid"></div>
+  </main>
 
-const DEFAULT_VIDEOS=[
- {
-  id:'v_open_water',
-  title:'Mar Aberto (Open Water) — Filme Dublado',
-  youtubeId:'lRdAYR9_XBo',
-  link:'https://youtu.be/lRdAYR9_XBo?is=ECkYrWXpwcOscrXI',
-  genre:'Suspense / Terror',
-  year:2026,
-  synopsis:'Baseado em fatos reais. Durante as férias, um casal participa de uma excursão de mergulho, mas por um erro na contagem, o barco parte e os deixa sozinhos em um oceano infestado de tubarões.',
-  fav:false,
-  addedAt:1797465180000
- }
-];
+  <!-- TELA 2: FAVORITOS -->
+  <section id="view-favs" class="view">
+    <div class="section-title" style="padding-top: 18px;">❤️ Minha Lista de Favoritos</div>
+    <div class="movie-grid" id="fav-grid"></div>
+  </section>
 
-let savedVideos=JSON.parse(localStorage.getItem(KEY)||'null');
-let videos=Array.isArray(savedVideos)&&savedVideos.length?savedVideos:DEFAULT_VIDEOS;
-if(!savedVideos||!savedVideos.length){localStorage.setItem(KEY,JSON.stringify(videos))}
+  <!-- TELA 3: ADICIONAR FILME -->
+  <section id="view-add" class="view">
+    <div class="section-title" style="padding-top: 18px;">➕ Adicionar Novo Filme</div>
+    <form class="form-box" id="add-movie-form">
+      <div class="field">
+        <label>Título do Filme *</label>
+        <input type="text" id="m-title" required placeholder="Ex: Big Buck Bunny" />
+      </div>
+      <div class="field">
+        <label>Categoria</label>
+        <select id="m-cat">
+          <option value="Ação">Ação</option>
+          <option value="Ficção">Ficção</option>
+          <option value="Animação">Animação</option>
+          <option value="Drama">Drama</option>
+          <option value="Documentário">Documentário</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ano e Duração</label>
+        <input type="text" id="m-meta" placeholder="Ex: 2026 • 1h 45m" value="2026 • HD" />
+      </div>
+      <div class="field">
+        <label>URL da Capa (Imagem JPG/PNG)</label>
+        <input type="url" id="m-poster" placeholder="https://..." />
+      </div>
+      <div class="field">
+        <label>Link do Vídeo (.mp4 ou link Embed/YouTube) *</label>
+        <input type="url" id="m-video" required placeholder="https://exemplo.com/filme.mp4" />
+      </div>
+      <div class="field">
+        <label>Sinopse</label>
+        <textarea id="m-desc" rows="3" placeholder="Breve descrição do filme..."></textarea>
+      </div>
+      <button type="submit" class="btn-submit">Salvar no Catálogo</button>
+    </form>
+  </section>
 
-let editingId=null,genreFilter='Todos',onlyFavs=false,deferred=null;
+  <!-- PLAYER MODAL -->
+  <div class="player-modal" id="player-modal">
+    <div class="player-header">
+      <h3 id="player-title">Título do Filme</h3>
+      <button class="close-player" id="close-player">✕ Fechar</button>
+    </div>
+    <div class="video-container" id="video-container"></div>
+    <div class="player-details">
+      <span class="hero-badge" id="player-cat">Categoria</span>
+      <span style="font-size: 0.82rem; color: var(--text-muted); margin-left: 8px;" id="player-meta"></span>
+      <p id="player-desc"></p>
+    </div>
+  </div>
 
-function ytId(url){
- if(!url)return null;url=url.trim();
- let m=url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
- return m?m[1]:null;
-}
-function cover(id){return 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}
-function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function persist(){localStorage.setItem(KEY,JSON.stringify(videos))}
+  <!-- NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="view-home">
+      <span class="nav-icon">🎬</span>
+      <span>Início</span>
+    </button>
+    <button class="nav-item" data-target="view-favs">
+      <span class="nav-icon">❤️</span>
+      <span>Favoritos</span>
+    </button>
+    <button class="nav-item" data-target="view-add">
+      <span class="nav-icon">➕</span>
+      <span>Adicionar</span>
+    </button>
+  </nav>
 
-function showForm(){$('formBox').style.display='block';$('fTitle').focus();window.scrollTo({top:0,behavior:'smooth'})}
-function hideForm(){$('formBox').style.display='none';editingId=null;
- ['fTitle','fLink','fGenre','fYear','fSyn'].forEach(id=>$(id).value='');
- $('preview').style.display='none';$('formTitle').textContent='Adicionar vídeo';
- $('linkStatus').textContent='Cole o link e a capa aparece automática.';$('linkStatus').className='status';}
-function previewLink(){
- const id=ytId($('fLink').value);
- if(!id){$('preview').style.display='none';
-  $('linkStatus').textContent=$('fLink').value?'⚠ Link não reconhecido. Use youtube.com/watch?v=..., youtu.be/... ou Shorts.':'Cole o link e a capa aparece automática.';
-  $('linkStatus').className='status'+($('fLink').value?' err':'');return null}
- $('preview').src=cover(id);$('preview').style.display='block';
- $('linkStatus').textContent='✓ Vídeo reconhecido! Capa automática pronta.';$('linkStatus').className='status';
- return id;
-}
-function saveVideo(){
- const title=$('fTitle').value.trim(),id=previewLink();
- if(!title){alert('Coloque o título do vídeo.');return}
- if(!id){alert('Cole um link válido do YouTube.');return}
- const data={title:title,youtubeId:id,link:$('fLink').value.trim(),
-  genre:$('fGenre').value.trim()||'Geral',year:Number($('fYear').value)||'',
-  synopsis:$('fSyn').value.trim()};
- if(editingId){
-  const v=videos.find(x=>x.id===editingId);Object.assign(v,data);alert('Vídeo atualizado!');
- }else{
-  videos.unshift(Object.assign({id:'v'+Date.now(),fav:false,addedAt:Date.now()},data));
-  alert('Vídeo salvo no app!');
- }
- persist();hideForm();render();
-}
-function editVideo(id){
- const v=videos.find(x=>x.id===id);if(!v)return;editingId=id;showForm();
- $('formTitle').textContent='Editar vídeo';
- $('fTitle').value=v.title;$('fLink').value=v.link||('https://youtu.be/'+v.youtubeId);
- $('fGenre').value=v.genre||'';$('fYear').value=v.year||'';$('fSyn').value=v.synopsis||'';previewLink();
-}
-function deleteVideo(id){
- const v=videos.find(x=>x.id===id);
- if(!confirm('Excluir "'+v.title+'" do app?'))return;
- videos=videos.filter(x=>x.id!==id);persist();render();
-}
-function toggleFav(id){const v=videos.find(x=>x.id===id);v.fav=!v.fav;persist();render()}
-function toggleFavs(){onlyFavs=!onlyFavs;$('favBtn').textContent=onlyFavs?'♥ Mostrando favoritos':'♥ Favoritos';render()}
-function setGenre(g){genreFilter=g;render()}
+  <script>
+    // 1. FILMES INICIAIS DE DEMONSTRAÇÃO (Domínio Público / Open Movies)
+    const DEFAULT_MOVIES = [
+      {
+        id: '1',
+        title: 'Tears of Steel',
+        category: 'Ficção',
+        meta: '2012 • 12m • Sci-Fi',
+        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Tears_of_Steel_poster.jpg/440px-Tears_of_Steel_poster.jpg',
+        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+        desc: 'Em uma Amsterdã futurista, um grupo de guerreiros e cientistas tenta salvar o mundo de robôs destrutivos usando memórias do passado.',
+        fav: true
+      },
+      {
+        id: '2',
+        title: 'Big Buck Bunny',
+        category: 'Animação',
+        meta: '2008 • 10m • Full HD',
+        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/440px-Big_buck_bunny_poster_big.jpg',
+        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        desc: 'Um coelho gigante e pacífico decide dar uma lição criativa em três roedores valentões da floresta.',
+        fav: false
+      },
+      {
+        id: '3',
+        title: 'Sintel',
+        category: 'Ação',
+        meta: '2010 • 15m • Fantasia',
+        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/440px-Sintel_poster.jpg',
+        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+        desc: 'Uma jovem solitária embarca em uma jornada perigosa por terras geladas para resgatar um pequeno dragão que ela criou.',
+        fav: false
+      },
+      {
+        id: '4',
+        title: 'Elephants Dream',
+        category: 'Drama',
+        meta: '2006 • 11m • Surreal',
+        poster: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Elephants_Dream_poster.jpg/440px-Elephants_Dream_poster.jpg',
+        video: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+        desc: 'Dois personagens exploram uma máquina gigantesca e surrealista onde cada sala responde aos seus próprios pensamentos.',
+        fav: false
+      }
+    ];
 
-function play(id){
- const v=videos.find(x=>x.id===id);if(!v)return;
- $('playerTitle').textContent='▶ '+v.title;
- $('frame').innerHTML='<iframe src="https://www.youtube.com/embed/'+v.youtubeId+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
- $('playerModal').classList.add('open');
-}
-function closePlayer(){$('frame').innerHTML='';$('playerModal').classList.remove('open')}
-$('playerModal').addEventListener('click',e=>{if(e.target.id==='playerModal')closePlayer()});
+    const STORAGE_KEY = 'cinestream_movies_v1';
+    let movies = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_MOVIES;
+    let selectedCategory = 'Todos';
+    let searchQuery = '';
 
-function render(){
- const genres=['Todos',...new Set(videos.map(v=>v.genre||'Geral'))];
- $('chips').innerHTML=genres.map(g=>'<button class="chip '+(genreFilter===g?'on':'')+'" onclick="setGenre(\''+esc(g).replace(/'/g,"\\'")+'\')">'+esc(g)+'</button>').join('');
- let list=[...videos];
- const q=$('search').value.trim().toLowerCase();
- if(onlyFavs)list=list.filter(v=>v.fav);
- if(genreFilter!=='Todos')list=list.filter(v=>(v.genre||'Geral')===genreFilter);
- if(q)list=list.filter(v=>(v.title+' '+(v.genre||'')+' '+(v.synopsis||'')).toLowerCase().includes(q));
- if($('sort').value==='title')list.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
- if($('sort').value==='year')list.sort((a,b)=>(b.year||0)-(a.year||0));
- $('count').textContent=videos.length?('Você tem '+videos.length+' vídeo(s) salvo(s)'+(list.length!==videos.length?' • mostrando '+list.length:'')):'';
- if(!videos.length){
-  $('list').innerHTML='<div class="empty"><div style="font-size:44px">🎬</div><h2>Seu CinePay está vazio</h2><p>Toque em <strong>“Adicionar vídeo do YouTube”</strong>, cole o link do vídeo e ele fica salvo aqui, com capa automática, para assistir dentro do app.</p></div>';return;
- }
- if(!list.length){$('list').innerHTML='<div class="empty">Nenhum vídeo encontrado nesse filtro.</div>';return}
- $('list').innerHTML='<div class="grid">'+list.map(v=>
-  '<article class="movie"><img loading="lazy" src="'+cover(v.youtubeId)+'" alt="'+esc(v.title)+'" onclick="play(\''+v.id+'\')">'+
-  '<div class="body"><div class="title">'+esc(v.title)+'</div>'+
-  '<div class="meta">'+esc(v.genre||'Geral')+(v.year?' • '+v.year:'')+'</div>'+
-  (v.synopsis?'<div class="syn">'+esc(v.synopsis)+'</div>':'')+
-  '<div class="actions"><button class="save" style="margin:0" onclick="play(\''+v.id+'\')">▶ Assistir</button>'+
-  '<button class="ghost" onclick="toggleFav(\''+v.id+'\')"><span class="fav">'+(v.fav?'♥':'♡')+'</span></button></div>'+
-  '<div class="actions"><button class="ghost" onclick="editVideo(\''+v.id+'\')">Editar</button>'+
-  '<button class="danger" onclick="deleteVideo(\''+v.id+'\')">Excluir</button></div>'+
-  '</div></article>').join('')+'</div>';
-}
-function exportJson(){
- const blob=new Blob([JSON.stringify({app:'CinePay YouTube',exportedAt:new Date().toISOString(),videos:videos},null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cinepay-youtube-lista.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function importJson(ev){
- const file=ev.target.files[0];if(!file)return;
- const r=new FileReader();
- r.onload=()=>{try{
-   const data=JSON.parse(r.result);
-   const arr=Array.isArray(data)?data:(data.videos||[]);
-   let ok=0;
-   arr.forEach(v=>{const id=v.youtubeId||ytId(v.link||v.url||'');
-     if(id&&v.title){videos.unshift({id:'v'+Date.now()+Math.random().toString(36).slice(2,7),
-       title:String(v.title),youtubeId:id,link:v.link||('https://youtu.be/'+id),
-       genre:v.genre||'Geral',year:v.year||'',synopsis:v.synopsis||'',fav:!!v.fav,addedAt:Date.now()});ok++}});
-   persist();render();alert(ok+' vídeo(s) importado(s)!');
-  }catch(e){alert('Arquivo JSON inválido.')}ev.target.value='';};
- r.readAsText(file);
-}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
-async function installApp(){
- if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}
- else alert('Android: menu ⋮ → Instalar aplicativo. iPhone: Compartilhar → Adicionar à Tela de Início.');
-}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-render();
-</script>
+    function saveMovies() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+    }
+
+    // 2. RENDERIZAÇÃO DO CATÁLOGO E DESTAQUE
+    function renderHero() {
+      const featured = movies[0];
+      const banner = document.getElementById('hero-banner');
+      if (!featured) {
+        banner.style.display = 'none';
+        return;
+      }
+      banner.style.display = 'flex';
+      document.getElementById('hero-img').src = featured.poster || 'https://via.placeholder.com/600x300/1c1c22/ffffff?text=CineStream';
+      document.getElementById('hero-title').textContent = featured.title;
+      document.getElementById('hero-meta').textContent = `${featured.category} • ${featured.meta}`;
+      document.getElementById('hero-play-btn').onclick = () => openPlayer(featured);
+    }
+
+    function createMovieCard(movie) {
+      const card = document.createElement('div');
+      card.className = 'movie-card';
+      const fallbackImg = 'https://via.placeholder.com/300x450/1c1c22/ffffff?text=' + encodeURIComponent(movie.title);
+
+      card.innerHTML = `
+        <div class="poster-wrap">
+          <img src="${movie.poster || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${movie.title}" />
+          <button class="fav-badge ${movie.fav ? 'is-fav' : ''}" title="Favoritar">${movie.fav ? '♥' : '♡'}</button>
+        </div>
+        <div class="movie-info">
+          <div class="movie-title">${movie.title}</div>
+          <div class="movie-sub">
+            <span>${movie.category}</span>
+            <button class="btn-del" title="Remover">🗑️</button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('.poster-wrap').addEventListener('click', (e) => {
+        if (e.target.classList.contains('fav-badge')) return;
+        openPlayer(movie);
+      });
+
+      card.querySelector('.fav-badge').addEventListener('click', (e) => {
+        e.stopPropagation();
+        movie.fav = !movie.fav;
+        saveMovies();
+        renderAll();
+      });
+
+      card.querySelector('.btn-del').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (confirm(`Remover "${movie.title}" do catálogo?`)) {
+          movies = movies.filter(m => m.id !== movie.id);
+          saveMovies();
+          renderAll();
+        }
+      });
+
+      return card;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('movie-grid');
+      grid.innerHTML = '';
+
+      const filtered = movies.filter(m => {
+        const matchCat = selectedCategory === 'Todos' || m.category === selectedCategory;
+        const matchSearch = m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            m.category.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Nenhum filme encontrado para este filtro.</div>';
+        return;
+      }
+
+      filtered.forEach(movie => grid.appendChild(createMovieCard(movie)));
+    }
+
+    function renderFavs() {
+      const favGrid = document.getElementById('fav-grid');
+      favGrid.innerHTML = '';
+      const favs = movies.filter(m => m.fav);
+
+      if (favs.length === 0) {
+        favGrid.innerHTML = '<div class="empty-state">Você ainda não favoritou nenhum filme.</div>';
+        return;
+      }
+
+      favs.forEach(movie => favGrid.appendChild(createMovieCard(movie)));
+    }
+
+    function renderAll() {
+      renderHero();
+      renderGrid();
+      renderFavs();
+    }
+
+    // 3. PLAYER DE VÍDEO (Suporta MP4 direto e Embeds/YouTube)
+    function openPlayer(movie) {
+      const modal = document.getElementById('player-modal');
+      const container = document.getElementById('video-container');
+      document.getElementById('player-title').textContent = movie.title;
+      document.getElementById('player-cat').textContent = movie.category;
+      document.getElementById('player-meta').textContent = movie.meta || '';
+      document.getElementById('player-desc').textContent = movie.desc || 'Sem sinopse cadastrada.';
+
+      container.innerHTML = '';
+      const url = movie.video.trim();
+
+      if (url.includes('youtube.com/watch?v=')) {
+        const vidId = url.split('v=')[1].split('&')[0];
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${vidId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else if (url.includes('youtu.be/')) {
+        const vidId = url.split('youtu.be/')[1].split('?')[0];
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${vidId}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else if (url.endsWith('.mp4') || url.endsWith('.webm') || url.endsWith('.ogg')) {
+        container.innerHTML = `<video controls autoplay playsinline src="${url}"></video>`;
+      } else {
+        // Fallback para iframes externos (Google Drive preview, Vimeo, players embed)
+        container.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }
+
+      modal.classList.add('open');
+    }
+
+    document.getElementById('close-player').addEventListener('click', () => {
+      const modal = document.getElementById('player-modal');
+      document.getElementById('video-container').innerHTML = '';
+      modal.classList.remove('open');
+    });
+
+    // 4. EVENTOS DE NAVEGAÇÃO, BUSCA E FORMULÁRIO
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        selectedCategory = chip.dataset.cat;
+        renderGrid();
+      });
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    document.getElementById('add-movie-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newMovie = {
+        id: Date.now().toString(),
+        title: document.getElementById('m-title').value.trim(),
+        category: document.getElementById('m-cat').value,
+        meta: document.getElementById('m-meta').value.trim(),
+        poster: document.getElementById('m-poster').value.trim(),
+        video: document.getElementById('m-video').value.trim(),
+        desc: document.getElementById('m-desc').value.trim(),
+        fav: false
+      };
+
+      movies.unshift(newMovie);
+      saveMovies();
+      e.target.reset();
+      renderAll();
+
+      // Volta para a tela inicial
+      document.querySelector('.nav-item[data-target="view-home"]').click();
+    });
+
+    // 5. CONFIGURAÇÃO PWA (Manifest Dinâmico + Service Worker Offline)
+    const manifestData = {
+      name: "CineStream PWA",
+      short_name: "CineStream",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#0a0a0c",
+      theme_color: "#e50914",
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23e50914'/%3E%3Cpolygon points='190,140 380,256 190,372' fill='%23ffffff'/%3E%3C/svg%3E",
+          sizes: "512x512",
+          type: "image/svg+xml"
+        }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+    document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'cinestream-cache-v1';
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(
+            caches.match(e.request).then(res => res || fetch(e.request).catch(() => caches.match('./')))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    // Botão de Instalação PWA
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') installBtn.style.display = 'none';
+      deferredPrompt = null;
+    });
+
+    // Inicializa a interface
+    renderAll();
+  </script>
 </body>
 </html>
 
