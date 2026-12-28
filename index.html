@@ -297,19 +297,6 @@
       margin-top: 4px;
     }
 
-    .btn-del {
-      background: none;
-      border: none;
-      color: #71717a;
-      font-size: 0.75rem;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
-
-    .btn-del:hover {
-      color: var(--accent);
-    }
-
     .view {
       display: none;
     }
@@ -361,7 +348,7 @@
       width: 100%;
       background: #000;
       aspect-ratio: 16 / 9;
-      max-height: 60vh;
+      max-height: 62vh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -386,21 +373,15 @@
       margin-top: 10px;
     }
 
-    .yt-fallback-btn {
-      display: inline-block;
+    .player-note {
       margin-top: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: #fff;
-      text-decoration: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
-    .yt-fallback-btn:hover {
-      border-color: var(--accent);
+    .player-note a {
+      color: #fff;
+      text-decoration: underline;
     }
 
     .bottom-nav {
@@ -499,9 +480,9 @@
       <span class="hero-badge" id="player-cat">Categoria</span>
       <span style="font-size: 0.82rem; color: var(--text-muted); margin-left: 8px;" id="player-meta"></span>
       <p id="player-desc"></p>
-      <a id="yt-direct-link" class="yt-fallback-btn" href="#" target="_blank" rel="noopener noreferrer">
-        ▶ Abrir diretamente no YouTube
-      </a>
+      <p class="player-note" id="player-fallback-note" style="display:none;">
+        Se o canal bloqueou a reprodução dentro do app, <a id="yt-direct-link" href="#" target="_blank" rel="noopener noreferrer">abra no YouTube</a>.
+      </p>
     </div>
   </div>
 
@@ -527,239 +508,32 @@
     }
 
     const DEFAULT_MOVIES = [
-      {
-        id: 'colombiana-2',
-        title: 'Colombiana 2',
-        category: 'Ação',
-        meta: 'Filme Completo • 1h33m',
-        poster: ytThumb('y0EKJdXCM_c'),
-        video: ytWatch('y0EKJdXCM_c'),
-        desc: 'Filme de ação completo no YouTube.',
-        fav: false
-      },
-      {
-        id: 'predador-7',
-        title: 'Predador 7',
-        category: 'Ação',
-        meta: 'Filme Completo',
-        poster: ytThumb('al7PC0q2kKk'),
-        video: ytWatch('al7PC0q2kKk'),
-        desc: 'Predador 7 — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'linha-de-acao',
-        title: 'Linha de Ação',
-        category: 'Ação',
-        meta: 'Filme Completo',
-        poster: ytThumb('nRIxJKHiZ6A'),
-        video: ytWatch('nRIxJKHiZ6A'),
-        desc: 'Linha de Ação — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'crank-3',
-        title: 'Crank 3',
-        category: 'Ação',
-        meta: 'Filme Completo',
-        poster: ytThumb('hjNosRIWg54'),
-        video: ytWatch('hjNosRIWg54'),
-        desc: 'Crank 3 — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'crash-no-limite',
-        title: 'Crash no Limite',
-        category: 'Drama',
-        meta: 'Filme Completo',
-        poster: ytThumb('znfK2VkfA7w'),
-        video: ytWatch('znfK2VkfA7w'),
-        desc: 'Crash no Limite — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'wide',
-        title: 'Wide',
-        category: 'Suspense',
-        meta: 'Filme Completo',
-        poster: ytThumb('igUbvW-SURE'),
-        video: ytWatch('igUbvW-SURE'),
-        desc: 'Wide — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'terra-selvagem',
-        title: 'Terra Selvagem',
-        category: 'Suspense',
-        meta: 'Filme Completo',
-        poster: ytThumb('19lMoHIW30U'),
-        video: ytWatch('19lMoHIW30U'),
-        desc: 'Terra Selvagem — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'equalize-4',
-        title: 'Equalize 4',
-        category: 'Ação',
-        meta: 'Filme Completo',
-        poster: ytThumb('SGA4h1aH6y0'),
-        video: ytWatch('SGA4h1aH6y0'),
-        desc: 'Equalize 4 — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'riddick-4',
-        title: 'Riddick 4',
-        category: 'Ficção',
-        meta: 'Filme Completo',
-        poster: ytThumb('ebvS-nZj3O4'),
-        video: ytWatch('ebvS-nZj3O4'),
-        desc: 'Riddick 4 — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'predador-3',
-        title: 'Predador 3',
-        category: 'Ação',
-        meta: 'Filme Completo',
-        poster: ytThumb('PFwD4ZiEPq0'),
-        video: ytWatch('PFwD4ZiEPq0'),
-        desc: 'Predador 3 — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'prizon',
-        title: 'Prizon',
-        category: 'Suspense',
-        meta: 'Filme Completo',
-        poster: ytThumb('bDuLaHHpNRY'),
-        video: ytWatch('bDuLaHHpNRY'),
-        desc: 'Prizon — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'leviathan-3',
-        title: 'Leviathan 3',
-        category: 'Ficção',
-        meta: 'Filme Completo',
-        poster: ytThumb('RSm1-cJ_XGw'),
-        video: ytWatch('RSm1-cJ_XGw'),
-        desc: 'Leviathan 3 — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: 'carga-explosiva-3',
-        title: 'Carga Explosiva 3',
-        category: 'Ação',
-        meta: 'Filme Completo',
-        poster: ytThumb('OyPorxeHxPc'),
-        video: ytWatch('OyPorxeHxPc'),
-        desc: 'Carga Explosiva 3 — disponível no YouTube.',
-        fav: false
-      },
-      {
-        id: '1',
-        title: 'Um Amor Inesperado',
-        category: 'Comédia',
-        meta: 'Comédia',
-        poster: ytThumb('0GQ0Mh6OL3E'),
-        video: ytWatch('0GQ0Mh6OL3E'),
-        desc: 'Comédia! Este filme vai te fazer rir...',
-        fav: false
-      },
-      {
-        id: '2',
-        title: 'A Menina (The Girl)',
-        category: 'Drama',
-        meta: 'Filme Completo Dublado',
-        poster: ytThumb('Roe7iRDJ2Sc'),
-        video: ytWatch('Roe7iRDJ2Sc'),
-        desc: 'A Menina — Filme completo dublado.',
-        fav: false
-      },
-      {
-        id: '3',
-        title: 'A Tempestade Fatal (Super Storm)',
-        category: 'Ficção',
-        meta: 'Super Storm',
-        poster: ytThumb('I_5MqF3yjPk'),
-        video: ytWatch('I_5MqF3yjPk'),
-        desc: 'O mundo está condenado! Uma tempestade gigantesca...',
-        fav: false
-      },
-      {
-        id: '4',
-        title: 'O Acidente (Wrecked / Accident)',
-        category: 'Suspense',
-        meta: 'Wrecked / Accident',
-        poster: ytThumb('ds7oGiKuVoY'),
-        video: ytWatch('ds7oGiKuVoY'),
-        desc: 'Uma viagem que virou pesadelo!!!',
-        fav: false
-      },
-      {
-        id: '5',
-        title: 'Pandemia (Pandemic, 2007)',
-        category: 'Ficção',
-        meta: '2007 • Eric Roberts e Faye Dunaway',
-        poster: ytThumb('rOyNM-CgupA'),
-        video: ytWatch('rOyNM-CgupA'),
-        desc: 'Pandemia (2007) com Eric Roberts e Faye Dunaway.',
-        fav: false
-      },
-      {
-        id: '6',
-        title: '90 Feet From Home',
-        category: 'Suspense',
-        meta: 'Suspense',
-        poster: ytThumb('lRdAYR9_XBo'),
-        video: ytWatch('lRdAYR9_XBo'),
-        desc: 'Padrasto cruel retorna à vida do marido.',
-        fav: false
-      },
-      {
-        id: '7',
-        title: 'Mar Aberto (Open Water)',
-        category: 'Suspense',
-        meta: 'Open Water',
-        poster: ytThumb('cwb-mo5DQiM'),
-        video: ytWatch('cwb-mo5DQiM'),
-        desc: 'Eles ficaram sozinhos em um oceano infestado de tubarões.',
-        fav: false
-      },
-      {
-        id: '8',
-        title: 'Os Condenados (The Condemned)',
-        category: 'Ação',
-        meta: 'The Condemned • Ação',
-        poster: ytThumb('Ll5KHRNBwg8'),
-        video: ytWatch('Ll5KHRNBwg8'),
-        desc: 'Um daqueles filmes de ação que você assiste sem piscar!',
-        fav: false
-      },
-      {
-        id: '9',
-        title: 'End of the Road (Final Getaway)',
-        category: 'Ação',
-        meta: 'Queen Latifah, Ludacris',
-        poster: ytThumb('IOHb3JtvtCY'),
-        video: ytWatch('IOHb3JtvtCY'),
-        desc: 'Final Getaway com Queen Latifah e Ludacris.',
-        fav: false
-      },
-      {
-        id: '10',
-        title: 'A Fuga (The Getaway, 1994)',
-        category: 'Ação',
-        meta: '1994 • Ação e Luta',
-        poster: ytThumb('gNdguRsE83g'),
-        video: ytWatch('gNdguRsE83g'),
-        desc: 'Filme de ação e luta.',
-        fav: false
-      }
+      { id: 'colombiana-2', title: 'Colombiana 2', category: 'Ação', meta: 'Filme Completo • 1h33m', poster: ytThumb('y0EKJdXCM_c'), video: ytWatch('y0EKJdXCM_c'), desc: 'Filme de ação completo no YouTube.', fav: false },
+      { id: 'predador-7', title: 'Predador 7', category: 'Ação', meta: 'Filme Completo', poster: ytThumb('al7PC0q2kKk'), video: ytWatch('al7PC0q2kKk'), desc: 'Predador 7 — disponível no YouTube.', fav: false },
+      { id: 'linha-de-acao', title: 'Linha de Ação', category: 'Ação', meta: 'Filme Completo', poster: ytThumb('nRIxJKHiZ6A'), video: ytWatch('nRIxJKHiZ6A'), desc: 'Linha de Ação — disponível no YouTube.', fav: false },
+      { id: 'crank-3', title: 'Crank 3', category: 'Ação', meta: 'Filme Completo', poster: ytThumb('hjNosRIWg54'), video: ytWatch('hjNosRIWg54'), desc: 'Crank 3 — disponível no YouTube.', fav: false },
+      { id: 'crash-no-limite', title: 'Crash no Limite', category: 'Drama', meta: 'Filme Completo', poster: ytThumb('znfK2VkfA7w'), video: ytWatch('znfK2VkfA7w'), desc: 'Crash no Limite — disponível no YouTube.', fav: false },
+      { id: 'wide', title: 'Wide', category: 'Suspense', meta: 'Filme Completo', poster: ytThumb('igUbvW-SURE'), video: ytWatch('igUbvW-SURE'), desc: 'Wide — disponível no YouTube.', fav: false },
+      { id: 'terra-selvagem', title: 'Terra Selvagem', category: 'Suspense', meta: 'Filme Completo', poster: ytThumb('19lMoHIW30U'), video: ytWatch('19lMoHIW30U'), desc: 'Terra Selvagem — disponível no YouTube.', fav: false },
+      { id: 'equalize-4', title: 'Equalize 4', category: 'Ação', meta: 'Filme Completo', poster: ytThumb('SGA4h1aH6y0'), video: ytWatch('SGA4h1aH6y0'), desc: 'Equalize 4 — disponível no YouTube.', fav: false },
+      { id: 'riddick-4', title: 'Riddick 4', category: 'Ficção', meta: 'Filme Completo', poster: ytThumb('ebvS-nZj3O4'), video: ytWatch('ebvS-nZj3O4'), desc: 'Riddick 4 — disponível no YouTube.', fav: false },
+      { id: 'predador-3', title: 'Predador 3', category: 'Ação', meta: 'Filme Completo', poster: ytThumb('PFwD4ZiEPq0'), video: ytWatch('PFwD4ZiEPq0'), desc: 'Predador 3 — disponível no YouTube.', fav: false },
+      { id: 'prizon', title: 'Prizon', category: 'Suspense', meta: 'Filme Completo', poster: ytThumb('bDuLaHHpNRY'), video: ytWatch('bDuLaHHpNRY'), desc: 'Prizon — disponível no YouTube.', fav: false },
+      { id: 'leviathan-3', title: 'Leviathan 3', category: 'Ficção', meta: 'Filme Completo', poster: ytThumb('RSm1-cJ_XGw'), video: ytWatch('RSm1-cJ_XGw'), desc: 'Leviathan 3 — disponível no YouTube.', fav: false },
+      { id: 'carga-explosiva-3', title: 'Carga Explosiva 3', category: 'Ação', meta: 'Filme Completo', poster: ytThumb('OyPorxeHxPc'), video: ytWatch('OyPorxeHxPc'), desc: 'Carga Explosiva 3 — disponível no YouTube.', fav: false },
+      { id: '1', title: 'Um Amor Inesperado', category: 'Comédia', meta: 'Comédia', poster: ytThumb('0GQ0Mh6OL3E'), video: ytWatch('0GQ0Mh6OL3E'), desc: 'Comédia! Este filme vai te fazer rir...', fav: false },
+      { id: '2', title: 'A Menina (The Girl)', category: 'Drama', meta: 'Filme Completo Dublado', poster: ytThumb('Roe7iRDJ2Sc'), video: ytWatch('Roe7iRDJ2Sc'), desc: 'A Menina — Filme completo dublado.', fav: false },
+      { id: '3', title: 'A Tempestade Fatal (Super Storm)', category: 'Ficção', meta: 'Super Storm', poster: ytThumb('I_5MqF3yjPk'), video: ytWatch('I_5MqF3yjPk'), desc: 'O mundo está condenado! Uma tempestade gigantesca...', fav: false },
+      { id: '4', title: 'O Acidente (Wrecked / Accident)', category: 'Suspense', meta: 'Wrecked / Accident', poster: ytThumb('ds7oGiKuVoY'), video: ytWatch('ds7oGiKuVoY'), desc: 'Uma viagem que virou pesadelo!!!', fav: false },
+      { id: '5', title: 'Pandemia (Pandemic, 2007)', category: 'Ficção', meta: '2007 • Eric Roberts e Faye Dunaway', poster: ytThumb('rOyNM-CgupA'), video: ytWatch('rOyNM-CgupA'), desc: 'Pandemia (2007) com Eric Roberts e Faye Dunaway.', fav: false },
+      { id: '6', title: '90 Feet From Home', category: 'Suspense', meta: 'Suspense', poster: ytThumb('lRdAYR9_XBo'), video: ytWatch('lRdAYR9_XBo'), desc: 'Padrasto cruel retorna à vida do marido.', fav: false },
+      { id: '7', title: 'Mar Aberto (Open Water)', category: 'Suspense', meta: 'Open Water', poster: ytThumb('cwb-mo5DQiM'), video: ytWatch('cwb-mo5DQiM'), desc: 'Eles ficaram sozinhos em um oceano infestado de tubarões.', fav: false },
+      { id: '8', title: 'Os Condenados (The Condemned)', category: 'Ação', meta: 'The Condemned • Ação', poster: ytThumb('Ll5KHRNBwg8'), video: ytWatch('Ll5KHRNBwg8'), desc: 'Um daqueles filmes de ação que você assiste sem piscar!', fav: false },
+      { id: '9', title: 'End of the Road (Final Getaway)', category: 'Ação', meta: 'Queen Latifah, Ludacris', poster: ytThumb('IOHb3JtvtCY'), video: ytWatch('IOHb3JtvtCY'), desc: 'Final Getaway com Queen Latifah e Ludacris.', fav: false },
+      { id: '10', title: 'A Fuga (The Getaway, 1994)', category: 'Ação', meta: '1994 • Ação e Luta', poster: ytThumb('gNdguRsE83g'), video: ytWatch('gNdguRsE83g'), desc: 'Filme de ação e luta.', fav: false }
     ];
 
-    const STORAGE_KEY = 'cinestream_movies_v5';
+    const STORAGE_KEY = 'cinestream_movies_v6';
     let movies = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_MOVIES;
     let selectedCategory = 'Todos';
     let searchQuery = '';
@@ -797,7 +571,6 @@
           <div class="movie-title">${movie.title}</div>
           <div class="movie-sub">
             <span>${movie.category}</span>
-            <button class="btn-del" title="Remover">🗑️</button>
           </div>
         </div>
       `;
@@ -812,15 +585,6 @@
         movie.fav = !movie.fav;
         saveMovies();
         renderAll();
-      });
-
-      card.querySelector('.btn-del').addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (confirm(`Remover "${movie.title}" do catálogo?`)) {
-          movies = movies.filter(m => m.id !== movie.id);
-          saveMovies();
-          renderAll();
-        }
       });
 
       return card;
@@ -869,22 +633,19 @@
 
     function extractYouTubeId(url) {
       if (!url) return null;
-      if (url.includes('youtu.be/')) {
-        return url.split('youtu.be/')[1].split(/[?&]/)[0];
-      }
+      if (url.includes('youtu.be/')) return url.split('youtu.be/')[1].split(/[?&]/)[0];
       if (url.includes('youtube.com/watch')) {
         const match = url.match(/[?&]v=([^&]+)/);
         return match ? match[1] : null;
       }
-      if (url.includes('youtube.com/embed/')) {
-        return url.split('youtube.com/embed/')[1].split(/[?&]/)[0];
-      }
+      if (url.includes('youtube.com/embed/')) return url.split('youtube.com/embed/')[1].split(/[?&]/)[0];
       return null;
     }
 
     function openPlayer(movie) {
       const modal = document.getElementById('player-modal');
       const container = document.getElementById('video-container');
+      const note = document.getElementById('player-fallback-note');
       const directLink = document.getElementById('yt-direct-link');
 
       document.getElementById('player-title').textContent = movie.title;
@@ -897,26 +658,25 @@
       const ytId = extractYouTubeId(url);
 
       if (ytId) {
-        const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
-        directLink.href = watchUrl;
-        directLink.style.display = 'inline-block';
+        directLink.href = `https://www.youtube.com/watch?v=${ytId}`;
+        note.style.display = 'block';
         container.innerHTML = `
           <iframe
-            src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+            src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1"
             title="${movie.title}"
             referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen>
           </iframe>`;
       } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-        directLink.style.display = 'none';
-        container.innerHTML = `<video controls autoplay playsinline src="${url}"></video>`;
+        note.style.display = 'none';
+        container.innerHTML = `<video controls playsinline src="${url}"></video>`;
       } else if (url) {
         directLink.href = url;
-        directLink.style.display = 'inline-block';
+        note.style.display = 'block';
         container.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
       } else {
-        directLink.style.display = 'none';
+        note.style.display = 'none';
         container.innerHTML = `<div style="color:#a1a1aa;padding:20px;text-align:center;">Link de vídeo não informado para este título.</div>`;
       }
 
