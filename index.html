@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>CineStream PWA — Catálogo & Player</title>
-  <link id="manifest-link" rel="manifest" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"CineStream%20PWA","short_name":"CineStream","start_url":".","display":"standalone","background_color":"%230a0a0c","theme_color":"%23e50914"}' />
 
   <style>
     :root {
@@ -41,7 +41,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(10, 10, 12, 0.9);
+      background: rgba(10, 10, 12, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 14px 18px;
@@ -224,7 +224,7 @@
 
     .poster-wrap {
       position: relative;
-      aspect-ratio: 2 / 3;
+      aspect-ratio: 16 / 10;
       background: #23232a;
       cursor: pointer;
     }
@@ -236,11 +236,23 @@
       display: block;
     }
 
+    .play-overlay-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.25);
+      font-size: 1.8rem;
+      color: rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+    }
+
     .fav-badge {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.75);
       border: none;
       color: #fff;
       width: 30px;
@@ -251,6 +263,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 2;
     }
 
     .fav-badge.is-fav {
@@ -309,7 +322,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.96);
+      background: rgba(0, 0, 0, 0.97);
       display: none;
       flex-direction: column;
     }
@@ -331,7 +344,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 80%;
+      max-width: 75%;
     }
 
     .close-player {
@@ -370,7 +383,24 @@
       color: var(--text-muted);
       font-size: 0.9rem;
       line-height: 1.5;
-      margin-top: 8px;
+      margin-top: 10px;
+    }
+
+    .yt-fallback-btn {
+      display: inline-block;
+      margin-top: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .yt-fallback-btn:hover {
+      border-color: var(--accent);
     }
 
     .bottom-nav {
@@ -430,11 +460,11 @@
       <input type="text" id="search-input" class="search-box" placeholder="Buscar filme por título ou gênero..." />
       <div class="categories" id="category-list">
         <button class="cat-chip active" data-cat="Todos">Todos</button>
-        <button class="cat-chip" data-cat="Comédia">Comédia</button>
         <button class="cat-chip" data-cat="Ação">Ação</button>
-        <button class="cat-chip" data-cat="Ficção">Ficção</button>
         <button class="cat-chip" data-cat="Suspense">Suspense</button>
+        <button class="cat-chip" data-cat="Ficção">Ficção</button>
         <button class="cat-chip" data-cat="Drama">Drama</button>
+        <button class="cat-chip" data-cat="Comédia">Comédia</button>
       </div>
     </div>
 
@@ -448,7 +478,7 @@
       </div>
     </div>
 
-    <div class="section-title" id="catalog-heading">Catálogo Disponível</div>
+    <div class="section-title" id="catalog-heading">Catálogo Disponível (23)</div>
     <div class="movie-grid" id="movie-grid"></div>
   </main>
 
@@ -469,6 +499,9 @@
       <span class="hero-badge" id="player-cat">Categoria</span>
       <span style="font-size: 0.82rem; color: var(--text-muted); margin-left: 8px;" id="player-meta"></span>
       <p id="player-desc"></p>
+      <a id="yt-direct-link" class="yt-fallback-btn" href="#" target="_blank" rel="noopener noreferrer">
+        ▶ Abrir diretamente no YouTube
+      </a>
     </div>
   </div>
 
@@ -486,11 +519,11 @@
 
   <script>
     function ytThumb(id) {
-      return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+      return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
     }
 
     function ytWatch(id) {
-      return `https://youtu.be/${id}`;
+      return `https://www.youtube.com/watch?v=${id}`;
     }
 
     const DEFAULT_MOVIES = [
@@ -498,7 +531,7 @@
         id: 'colombiana-2',
         title: 'Colombiana 2',
         category: 'Ação',
-        meta: 'Rw Production • 1h33m',
+        meta: 'Filme Completo • 1h33m',
         poster: ytThumb('y0EKJdXCM_c'),
         video: ytWatch('y0EKJdXCM_c'),
         desc: 'Filme de ação completo no YouTube.',
@@ -726,7 +759,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'cinestream_movies_v4';
+    const STORAGE_KEY = 'cinestream_movies_v5';
     let movies = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_MOVIES;
     let selectedCategory = 'Todos';
     let searchQuery = '';
@@ -752,11 +785,12 @@
     function createMovieCard(movie) {
       const card = document.createElement('div');
       card.className = 'movie-card';
-      const fallbackImg = 'https://via.placeholder.com/480x360/1c1c22/ffffff?text=' + encodeURIComponent(movie.title);
+      const fallbackImg = 'https://via.placeholder.com/480x270/1c1c22/ffffff?text=' + encodeURIComponent(movie.title);
 
       card.innerHTML = `
         <div class="poster-wrap">
-          <img src="${movie.poster || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${movie.title}" />
+          <img src="${movie.poster || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${movie.title}" loading="lazy" />
+          <div class="play-overlay-icon">▶</div>
           <button class="fav-badge ${movie.fav ? 'is-fav' : ''}" title="Favoritar">${movie.fav ? '♥' : '♡'}</button>
         </div>
         <div class="movie-info">
@@ -794,6 +828,7 @@
 
     function renderGrid() {
       const grid = document.getElementById('movie-grid');
+      const heading = document.getElementById('catalog-heading');
       grid.innerHTML = '';
 
       const filtered = movies.filter(m => {
@@ -802,6 +837,8 @@
                             m.category.toLowerCase().includes(searchQuery.toLowerCase());
         return matchCat && matchSearch;
       });
+
+      heading.textContent = `Catálogo Disponível (${filtered.length})`;
 
       if (filtered.length === 0) {
         grid.innerHTML = '<div class="empty-state">Nenhum filme encontrado para este filtro.</div>';
@@ -831,6 +868,7 @@
     }
 
     function extractYouTubeId(url) {
+      if (!url) return null;
       if (url.includes('youtu.be/')) {
         return url.split('youtu.be/')[1].split(/[?&]/)[0];
       }
@@ -847,6 +885,8 @@
     function openPlayer(movie) {
       const modal = document.getElementById('player-modal');
       const container = document.getElementById('video-container');
+      const directLink = document.getElementById('yt-direct-link');
+
       document.getElementById('player-title').textContent = movie.title;
       document.getElementById('player-cat').textContent = movie.category;
       document.getElementById('player-meta').textContent = movie.meta || '';
@@ -857,12 +897,26 @@
       const ytId = extractYouTubeId(url);
 
       if (ytId) {
-        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+        const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+        directLink.href = watchUrl;
+        directLink.style.display = 'inline-block';
+        container.innerHTML = `
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+            title="${movie.title}"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>`;
       } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+        directLink.style.display = 'none';
         container.innerHTML = `<video controls autoplay playsinline src="${url}"></video>`;
       } else if (url) {
+        directLink.href = url;
+        directLink.style.display = 'inline-block';
         container.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
       } else {
+        directLink.style.display = 'none';
         container.innerHTML = `<div style="color:#a1a1aa;padding:20px;text-align:center;">Link de vídeo não informado para este título.</div>`;
       }
 
@@ -897,41 +951,6 @@
       searchQuery = e.target.value;
       renderGrid();
     });
-
-    const manifestData = {
-      name: "CineStream PWA",
-      short_name: "CineStream",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#0a0a0c",
-      theme_color: "#e50914",
-      icons: [
-        {
-          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23e50914'/%3E%3Cpolygon points='190,140 380,256 190,372' fill='%23ffffff'/%3E%3C/svg%3E",
-          sizes: "512x512",
-          type: "image/svg+xml"
-        }
-      ]
-    };
-
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
-    document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
-
-    if ('serviceWorker' in navigator) {
-      const swCode = `
-        const CACHE_NAME = 'cinestream-cache-v4';
-        self.addEventListener('install', e => {
-          e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
-        });
-        self.addEventListener('fetch', e => {
-          e.respondWith(
-            caches.match(e.request).then(res => res || fetch(e.request).catch(() => caches.match('./')))
-          );
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-    }
 
     let deferredPrompt;
     const installBtn = document.getElementById('install-btn');
