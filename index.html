@@ -463,7 +463,6 @@
     <button id="install-btn">📲 Instalar App</button>
   </header>
 
-  <!-- TELA 1: CATÁLOGO -->
   <main id="view-home" class="view active">
     <div class="controls">
       <input type="text" id="search-input" class="search-box" placeholder="Buscar filme por título ou gênero..." />
@@ -491,13 +490,11 @@
     <div class="movie-grid" id="movie-grid"></div>
   </main>
 
-  <!-- TELA 2: FAVORITOS -->
   <section id="view-favs" class="view">
     <div class="section-title" style="padding-top: 18px;">❤️ Minha Lista de Favoritos</div>
     <div class="movie-grid" id="fav-grid"></div>
   </section>
 
-  <!-- TELA 3: ADICIONAR FILME -->
   <section id="view-add" class="view">
     <div class="section-title" style="padding-top: 18px;">➕ Adicionar Novo Filme</div>
     <form class="form-box" id="add-movie-form">
@@ -535,7 +532,6 @@
     </form>
   </section>
 
-  <!-- PLAYER MODAL -->
   <div class="player-modal" id="player-modal">
     <div class="player-header">
       <h3 id="player-title">Título do Filme</h3>
@@ -549,7 +545,6 @@
     </div>
   </div>
 
-  <!-- NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-target="view-home">
       <span class="nav-icon">🎬</span>
@@ -575,6 +570,56 @@
     }
 
     const DEFAULT_MOVIES = [
+      {
+        id: '11',
+        title: 'Fast X',
+        category: 'Ação',
+        meta: 'Destaque do anúncio • Sem link',
+        poster: '',
+        video: '',
+        desc: 'Título exibido no anúncio do app gratuito; adicione um link de vídeo compatível na aba Adicionar ou no código.',
+        fav: false
+      },
+      {
+        id: '12',
+        title: 'Superman',
+        category: 'Ficção',
+        meta: 'Destaque do anúncio • Sem link',
+        poster: '',
+        video: '',
+        desc: 'Título exibido no anúncio do app gratuito; sem URL de reprodução verificada.',
+        fav: false
+      },
+      {
+        id: '13',
+        title: 'Sinners',
+        category: 'Suspense',
+        meta: 'Destaque do anúncio • Sem link',
+        poster: '',
+        video: '',
+        desc: 'Título exibido no anúncio do app gratuito; sem URL de reprodução verificada.',
+        fav: false
+      },
+      {
+        id: '14',
+        title: "Madea's Destination Wedding",
+        category: 'Comédia',
+        meta: 'Destaque do anúncio • Sem link',
+        poster: '',
+        video: '',
+        desc: 'Título exibido no anúncio do app gratuito; sem URL de reprodução verificada.',
+        fav: false
+      },
+      {
+        id: '15',
+        title: '28 Years Later',
+        category: 'Suspense',
+        meta: 'Destaque do anúncio • Sem link',
+        poster: '',
+        video: '',
+        desc: 'Título exibido no anúncio do app gratuito; sem URL de reprodução verificada.',
+        fav: false
+      },
       {
         id: '1',
         title: 'Um Amor Inesperado',
@@ -677,7 +722,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'cinestream_movies_v2';
+    const STORAGE_KEY = 'cinestream_movies_v3';
     let movies = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_MOVIES;
     let selectedCategory = 'Todos';
     let searchQuery = '';
@@ -894,7 +939,7 @@
 
     if ('serviceWorker' in navigator) {
       const swCode = `
-        const CACHE_NAME = 'cinestream-cache-v2';
+        const CACHE_NAME = 'cinestream-cache-v3';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
         });
@@ -928,4 +973,4 @@
   </script>
 </body>
 </html>
-2
+
