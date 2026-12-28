@@ -194,10 +194,22 @@
       gap: 6px;
     }
 
-    .section-title {
+    .section-header {
       padding: 0 18px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title {
       font-size: 1.05rem;
       font-weight: 700;
+    }
+
+    .catalog-count {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
     .movie-grid {
@@ -295,6 +307,23 @@
 
     .btn-del:hover {
       color: var(--accent);
+    }
+
+    .load-more-wrap {
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-load-more {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .view {
@@ -486,8 +515,14 @@
       </div>
     </div>
 
-    <div class="section-title" id="catalog-heading">Catálogo Disponível</div>
+    <div class="section-header">
+      <div class="section-title" id="catalog-heading">Catálogo Disponível</div>
+      <div class="catalog-count" id="catalog-count"></div>
+    </div>
     <div class="movie-grid" id="movie-grid"></div>
+    <div class="load-more-wrap" id="load-more-wrap" style="display: none;">
+      <button class="btn-load-more" id="load-more-btn">Carregar mais filmes</button>
+    </div>
   </main>
 
   <section id="view-favs" class="view">
@@ -577,7 +612,7 @@
         meta: 'Destaque do anúncio • Sem link',
         poster: '',
         video: '',
-        desc: 'Título exibido no anúncio do app gratuito; adicione um link de vídeo compatível na aba Adicionar ou no código.',
+        desc: 'Título exibido no anúncio do app gratuito; adicione um link de vídeo compatível na aba Adicionar ou no catalogo-300.json.',
         fav: false
       },
       {
@@ -722,10 +757,12 @@
       }
     ];
 
-    const STORAGE_KEY = 'cinestream_movies_v3';
+    const STORAGE_KEY = 'cinestream_movies_v4';
+    const PAGE_SIZE = 48;
     let movies = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_MOVIES;
     let selectedCategory = 'Todos';
     let searchQuery = '';
+    let visibleLimit = PAGE_SIZE;
 
     function saveMovies() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
@@ -752,7 +789,7 @@
 
       card.innerHTML = `
         <div class="poster-wrap">
-          <img src="${movie.poster || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${movie.title}" />
+          <img src="${movie.poster || fallbackImg}" loading="lazy" onerror="this.src='${fallbackImg}'" alt="${movie.title}" />
           <button class="fav-badge ${movie.fav ? 'is-fav' : ''}" title="Favoritar">${movie.fav ? '♥' : '♡'}</button>
         </div>
         <div class="movie-info">
@@ -790,21 +827,29 @@
 
     function renderGrid() {
       const grid = document.getElementById('movie-grid');
+      const countEl = document.getElementById('catalog-count');
+      const loadMoreWrap = document.getElementById('load-more-wrap');
       grid.innerHTML = '';
 
+      const q = searchQuery.toLowerCase();
       const filtered = movies.filter(m => {
         const matchCat = selectedCategory === 'Todos' || m.category === selectedCategory;
-        const matchSearch = m.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            m.category.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchSearch = m.title.toLowerCase().includes(q) ||
+                            m.category.toLowerCase().includes(q);
         return matchCat && matchSearch;
       });
 
+      countEl.textContent = `${filtered.length} título(s)`;
+
       if (filtered.length === 0) {
         grid.innerHTML = '<div class="empty-state">Nenhum filme encontrado para este filtro.</div>';
+        loadMoreWrap.style.display = 'none';
         return;
       }
 
-      filtered.forEach(movie => grid.appendChild(createMovieCard(movie)));
+      const slice = filtered.slice(0, visibleLimit);
+      slice.forEach(movie => grid.appendChild(createMovieCard(movie)));
+      loadMoreWrap.style.display = filtered.length > visibleLimit ? 'flex' : 'none';
     }
 
     function renderFavs() {
@@ -827,6 +872,7 @@
     }
 
     function extractYouTubeId(url) {
+      if (!url) return null;
       if (url.includes('youtu.be/')) {
         return url.split('youtu.be/')[1].split(/[?&]/)[0];
       }
@@ -885,12 +931,19 @@
         document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
         selectedCategory = chip.dataset.cat;
+        visibleLimit = PAGE_SIZE;
         renderGrid();
       });
     });
 
     document.getElementById('search-input').addEventListener('input', (e) => {
       searchQuery = e.target.value;
+      visibleLimit = PAGE_SIZE;
+      renderGrid();
+    });
+
+    document.getElementById('load-more-btn').addEventListener('click', () => {
+      visibleLimit += PAGE_SIZE;
       renderGrid();
     });
 
@@ -939,7 +992,7 @@
 
     if ('serviceWorker' in navigator) {
       const swCode = `
-        const CACHE_NAME = 'cinestream-cache-v3';
+        const CACHE_NAME = 'cinestream-cache-v4';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
         });
@@ -969,7 +1022,42 @@
       deferredPrompt = null;
     });
 
+    async function loadRemoteCatalog(url = './catalogo-300.json') {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remoteList = await res.json();
+        if (!Array.isArray(remoteList) || !remoteList.length) return;
+
+        const byId = new Map(movies.map(m => [String(m.id), m]));
+        for (const item of remoteList) {
+          if (!item || !item.title) continue;
+          const ytId = extractYouTubeId(item.video || '');
+          const normalized = {
+            id: String(item.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+            title: String(item.title),
+            category: item.category || 'Ação',
+            meta: item.meta || 'YouTube',
+            poster: item.poster || (ytId ? ytThumb(ytId) : ''),
+            video: item.video || (ytId ? ytWatch(ytId) : ''),
+            desc: item.desc || '',
+            fav: false
+          };
+          if (!byId.has(normalized.id)) {
+            byId.set(normalized.id, normalized);
+          }
+        }
+
+        movies = Array.from(byId.values());
+        saveMovies();
+        renderAll();
+      } catch (_) {
+        // Mantém o catálogo local se o JSON ainda não existir
+      }
+    }
+
     renderAll();
+    loadRemoteCatalog();
   </script>
 </body>
 </html>
