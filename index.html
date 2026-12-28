@@ -505,6 +505,126 @@
         fav: false
       },
       {
+        id: 'predador-7',
+        title: 'Predador 7',
+        category: 'Ação',
+        meta: 'Filme Completo',
+        poster: ytThumb('al7PC0q2kKk'),
+        video: ytWatch('al7PC0q2kKk'),
+        desc: 'Predador 7 — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'linha-de-acao',
+        title: 'Linha de Ação',
+        category: 'Ação',
+        meta: 'Filme Completo',
+        poster: ytThumb('nRIxJKHiZ6A'),
+        video: ytWatch('nRIxJKHiZ6A'),
+        desc: 'Linha de Ação — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'crank-3',
+        title: 'Crank 3',
+        category: 'Ação',
+        meta: 'Filme Completo',
+        poster: ytThumb('hjNosRIWg54'),
+        video: ytWatch('hjNosRIWg54'),
+        desc: 'Crank 3 — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'crash-no-limite',
+        title: 'Crash no Limite',
+        category: 'Drama',
+        meta: 'Filme Completo',
+        poster: ytThumb('znfK2VkfA7w'),
+        video: ytWatch('znfK2VkfA7w'),
+        desc: 'Crash no Limite — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'wide',
+        title: 'Wide',
+        category: 'Suspense',
+        meta: 'Filme Completo',
+        poster: ytThumb('igUbvW-SURE'),
+        video: ytWatch('igUbvW-SURE'),
+        desc: 'Wide — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'terra-selvagem',
+        title: 'Terra Selvagem',
+        category: 'Suspense',
+        meta: 'Filme Completo',
+        poster: ytThumb('19lMoHIW30U'),
+        video: ytWatch('19lMoHIW30U'),
+        desc: 'Terra Selvagem — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'equalize-4',
+        title: 'Equalize 4',
+        category: 'Ação',
+        meta: 'Filme Completo',
+        poster: ytThumb('SGA4h1aH6y0'),
+        video: ytWatch('SGA4h1aH6y0'),
+        desc: 'Equalize 4 — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'riddick-4',
+        title: 'Riddick 4',
+        category: 'Ficção',
+        meta: 'Filme Completo',
+        poster: ytThumb('ebvS-nZj3O4'),
+        video: ytWatch('ebvS-nZj3O4'),
+        desc: 'Riddick 4 — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'predador-3',
+        title: 'Predador 3',
+        category: 'Ação',
+        meta: 'Filme Completo',
+        poster: ytThumb('PFwD4ZiEPq0'),
+        video: ytWatch('PFwD4ZiEPq0'),
+        desc: 'Predador 3 — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'prizon',
+        title: 'Prizon',
+        category: 'Suspense',
+        meta: 'Filme Completo',
+        poster: ytThumb('bDuLaHHpNRY'),
+        video: ytWatch('bDuLaHHpNRY'),
+        desc: 'Prizon — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'leviathan-3',
+        title: 'Leviathan 3',
+        category: 'Ficção',
+        meta: 'Filme Completo',
+        poster: ytThumb('RSm1-cJ_XGw'),
+        video: ytWatch('RSm1-cJ_XGw'),
+        desc: 'Leviathan 3 — disponível no YouTube.',
+        fav: false
+      },
+      {
+        id: 'carga-explosiva-3',
+        title: 'Carga Explosiva 3',
+        category: 'Ação',
+        meta: 'Filme Completo',
+        poster: ytThumb('OyPorxeHxPc'),
+        video: ytWatch('OyPorxeHxPc'),
+        desc: 'Carga Explosiva 3 — disponível no YouTube.',
+        fav: false
+      },
+      {
         id: '1',
         title: 'Um Amor Inesperado',
         category: 'Comédia',
@@ -606,7 +726,7 @@
       }
     ];
 
-    const STORAGE_KEY = 'cinestream_movies_v3';
+    const STORAGE_KEY = 'cinestream_movies_v4';
     let movies = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_MOVIES;
     let selectedCategory = 'Todos';
     let searchQuery = '';
@@ -799,7 +919,7 @@
 
     if ('serviceWorker' in navigator) {
       const swCode = `
-        const CACHE_NAME = 'cinestream-cache-v3';
+        const CACHE_NAME = 'cinestream-cache-v4';
         self.addEventListener('install', e => {
           e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['./'])));
         });
