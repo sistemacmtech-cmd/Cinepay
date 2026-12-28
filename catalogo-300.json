@@ -1,0 +1,18 @@
+[
+  {
+    "id": "yt-101",
+    "title": "Exemplo de Filme 01",
+    "category": "Ação",
+    "meta": "YouTube • Completo",
+    "video": "https://youtu.be/COLE_O_ID_AQUI",
+    "desc": "Substitua COLE_O_ID_AQUI por um ID real de vídeo do YouTube."
+  },
+  {
+    "id": "yt-102",
+    "title": "Exemplo de Filme 02",
+    "category": "Comédia",
+    "meta": "YouTube • Completo",
+    "video": "https://youtu.be/COLE_O_ID_AQUI",
+    "desc": "A capa e o player embed são montados automaticamente pelo app."
+  }
+]
